@@ -17,6 +17,7 @@
             --accent: #7cfc00; 
             --delivery: #ff9800;
             --not-home: #ef4444; 
+            --has-note: #ffeb3b; 
             --accent-glow: rgba(124, 252, 0, 0.3);
             --border-neon: rgba(124, 252, 0, 0.2);
             --text-primary: #f8fafc;
@@ -36,7 +37,7 @@
             padding: 20px 10px; 
             display: flex;
             justify-content: center;
-            align-items: center; /* Dikeyde de ortalar */
+            align-items: center;
         }
 
         .container {
@@ -46,26 +47,26 @@
             backdrop-filter: blur(var(--blur));
             border: 1px solid var(--border-neon);
             border-radius: 40px;
-            padding: 30px 20px;
+            padding: 35px 20px;
             box-shadow: 0 30px 60px rgba(0,0,0,0.8);
             display: flex;
             flex-direction: column;
-            align-items: center; /* İçerikleri yatayda ortalar */
+            align-items: center; /* Tüm çocukları merkezler */
         }
 
+        /* Başlık - Maksimum Boyut */
         header { width: 100%; text-align: center; margin-bottom: 40px; }
-        h1 { font-size: 2.4rem; font-weight: 950; text-transform: uppercase; letter-spacing: -2px; line-height: 0.9; }
+        h1 { font-size: 2.8rem; font-weight: 950; text-transform: uppercase; letter-spacing: -2px; line-height: 0.85; }
         h1 span { color: var(--accent); text-shadow: 0 0 25px var(--accent-glow); }
 
-        /* GRID MERKEZLEME DÜZELTİLDİ */
+        /* Grid - Tam Merkezleme */
         .circle-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr); 
             gap: 15px;
-            width: 100%;
-            max-width: 360px; /* Grid'in fazla yayılmasını önler */
-            justify-items: center; /* Elemanları kendi hücrelerinde ortalar */
-            align-items: center;
+            width: 100%; /* Konteynerin tamamını kapla */
+            justify-items: center; /* Daireleri hücre içinde merkezle */
+            justify-content: center; /* Sütunları grid içinde merkezle */
         }
 
         .circle {
@@ -81,17 +82,33 @@
             background: rgba(0,0,0,0.4);
             cursor: pointer;
             transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
         }
 
-        @media (max-width: 380px) {
-            .circle { width: 64px; height: 64px; font-size: 1.3rem; }
-            h1 { font-size: 2rem; }
-            .circle-grid { gap: 10px; }
+        /* Not Kalem İkonu */
+        .circle.with-icon::after {
+            content: "\f303";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            font-size: 11px;
+            background: var(--has-note);
+            color: black;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
         }
 
         .circle.montaj { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
         .circle.teslim { border-color: var(--delivery); color: var(--delivery); box-shadow: 0 0 20px rgba(255, 152, 0, 0.3); }
         .circle.not-home { border-color: var(--not-home); color: var(--not-home); box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
+        .circle.just-note { border-color: var(--has-note); color: var(--has-note); box-shadow: 0 0 20px rgba(255, 235, 59, 0.3); }
 
         .selection-modal {
             position: fixed;
@@ -110,22 +127,35 @@
             border-radius: 35px;
             width: 100%;
             max-width: 340px;
-            padding: 30px;
+            padding: 25px;
             text-align: center;
         }
 
-        .modal-title { font-weight: 900; margin-bottom: 25px; font-size: 1.5rem; color: white; }
+        .modal-title { font-weight: 900; margin-bottom: 20px; font-size: 1.6rem; color: white; }
+
+        #noteInput {
+            width: 100%;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px;
+            padding: 15px;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 15px;
+            outline: none;
+            text-align: center;
+        }
 
         .option-btn {
             width: 100%;
-            padding: 20px;
-            margin-bottom: 15px;
+            padding: 16px;
+            margin-bottom: 12px;
             border-radius: 60px;
             border: 1px solid rgba(255,255,255,0.1);
             background: rgba(255,255,255,0.05);
             color: white;
-            font-weight: 900;
-            font-size: 1rem;
+            font-weight: 800;
+            font-size: 0.95rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -133,16 +163,31 @@
             cursor: pointer;
         }
 
+        /* Legend - Tam Merkezleme */
         .legend {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, auto); /* İçeriğe göre genişlik */
+            gap: 15px 25px;
             margin-top: 40px;
+            justify-content: center; /* Tabloyu merkezle */
+            width: 100%;
+        }
+        .legend-item { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            color: var(--text-secondary);
             font-size: 11px;
-            font-weight: 900;
+            font-weight: 800;
             text-transform: uppercase;
-            opacity: 0.8;
+            white-space: nowrap;
+        }
+        .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+        @media (max-width: 380px) {
+            h1 { font-size: 2.1rem; }
+            .circle { width: 62px; height: 62px; font-size: 1.3rem; }
+            .legend { gap: 10px 15px; }
         }
     </style>
 </head>
@@ -150,47 +195,65 @@
 
     <div id="selectionModal" class="selection-modal">
         <div class="modal-content">
-            <div id="modalTitle" class="modal-title">DURUM SEÇ</div>
-            <button class="option-btn" onclick="applyStatus('montaj')"><i class="fa-solid fa-wrench text-[#7cfc00]"></i> MONTAJ</button>
-            <button class="option-btn" onclick="applyStatus('teslim')"><i class="fa-solid fa-box text-[#ff9800]"></i> TESLİMAT</button>
+            <div id="modalTitle" class="modal-title">DAİRE 00</div>
+            <input type="text" id="noteInput" placeholder="Not yazın...">
+            <button class="option-btn" onclick="applyStatus('montaj')"><i class="fa-solid fa-wrench text-[#7cfc00]"></i> MONTAJ YAPILDI</button>
+            <button class="option-btn" onclick="applyStatus('teslim')"><i class="fa-solid fa-box text-[#ff9800]"></i> ÜRÜN TESLİMİ</button>
             <button class="option-btn" onclick="applyStatus('not-home')"><i class="fa-solid fa-house-user text-[#ef4444]"></i> EVDE YOK</button>
-            <button class="option-btn text-gray-500 border-none bg-transparent" onclick="applyStatus('none')"><i class="fa-solid fa-trash-can"></i> TEMİZLE</button>
-            <div class="mt-4 font-black opacity-30 text-xs" onclick="closeModal()">GERİ DÖN</div>
+            <button class="option-btn" style="border-color: var(--has-note); color: var(--has-note);" onclick="applyStatus('just-note')"><i class="fa-solid fa-pen"></i> NOTU KAYDET</button>
+            <button class="option-btn text-gray-500 border-none bg-transparent mt-2" onclick="applyStatus('none')"><i class="fa-solid fa-trash-can"></i> TEMİZLE</button>
+            <div class="mt-4 font-black opacity-30 text-xs tracking-widest" onclick="closeModal()">VAZGEÇ</div>
         </div>
     </div>
 
     <div class="container">
         <header><h1>DAİRE <span>TAKİP</span></h1></header>
         <div id="grid" class="circle-grid"></div>
+        
         <div class="legend">
-            <div style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:var(--accent)"></span> MNT</div>
-            <div style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:var(--delivery)"></span> TSL</div>
-            <div style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:var(--not-home)"></span> YOK</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span> Montaj</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--delivery)"></span> Teslimat</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--not-home)"></span> Evde Yok</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--has-note)"></span> Not Var</div>
         </div>
     </div>
 
     <script>
         const grid = document.getElementById('grid');
         const modal = document.getElementById('selectionModal');
-        let unitData = JSON.parse(localStorage.getItem('toolbox_tracker_final_v9')) || {};
+        const noteInput = document.getElementById('noteInput');
+        
+        let unitData = JSON.parse(localStorage.getItem('toolbox_tracker_v12')) || {};
         let activeId = null;
 
         function render() {
             grid.innerHTML = '';
             for (let i = 1; i <= 32; i++) {
-                const status = unitData[i] || 'none';
+                const data = unitData[i] || { status: 'none', note: '' };
                 const div = document.createElement('div');
-                div.className = `circle ${status}`;
+                let displayClass = data.status;
+                if (data.status === 'just-note' || (data.note && data.status === 'none')) displayClass = 'just-note';
+                div.className = `circle ${displayClass}`;
+                if (data.note) div.classList.add('with-icon');
                 div.innerText = i;
-                div.onclick = () => { activeId = i; document.getElementById('modalTitle').innerText = `DAİRE ${i}`; modal.style.display = 'flex'; };
+                div.onclick = () => { 
+                    activeId = i; 
+                    document.getElementById('modalTitle').innerText = `DAİRE ${i}`; 
+                    noteInput.value = data.note || '';
+                    modal.style.display = 'flex'; 
+                };
                 grid.appendChild(div);
             }
         }
 
         window.applyStatus = (status) => {
             if (activeId) {
-                unitData[activeId] = status;
-                localStorage.setItem('toolbox_tracker_final_v9', JSON.stringify(unitData));
+                if (status === 'none') {
+                    delete unitData[activeId];
+                } else {
+                    unitData[activeId] = { status: status, note: noteInput.value.trim() };
+                }
+                localStorage.setItem('toolbox_tracker_v12', JSON.stringify(unitData));
                 closeModal();
                 render();
             }
@@ -198,7 +261,6 @@
 
         window.closeModal = () => { modal.style.display = 'none'; activeId = null; };
         modal.onclick = (e) => { if(e.target === modal) closeModal(); }
-
         render();
     </script>
 </body>
