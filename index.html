@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0d1117">
+    <title>Montaj Takip | ToolBox</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: radial-gradient(circle at center, #161b22 0%, #0d1117 100%);
+            --system-bg: #0d1117;
+            --surface: rgba(22, 27, 34, 0.85);
+            --accent: #7cfc00; 
+            --delivery: #ff9800;
+            --not-home: #ef4444; 
+            --accent-glow: rgba(124, 252, 0, 0.3);
+            --border-neon: rgba(124, 252, 0, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #8b949e;
+            --blur: 20px;
+        }
+
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            background-color: var(--system-bg);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 10px; 
+            display: flex;
+            justify-content: center;
+            align-items: center; /* Dikeyde de ortalar */
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px; 
+            background: var(--surface);
+            backdrop-filter: blur(var(--blur));
+            border: 1px solid var(--border-neon);
+            border-radius: 40px;
+            padding: 30px 20px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* İçerikleri yatayda ortalar */
+        }
+
+        header { width: 100%; text-align: center; margin-bottom: 40px; }
+        h1 { font-size: 2.4rem; font-weight: 950; text-transform: uppercase; letter-spacing: -2px; line-height: 0.9; }
+        h1 span { color: var(--accent); text-shadow: 0 0 25px var(--accent-glow); }
+
+        /* GRID MERKEZLEME DÜZELTİLDİ */
+        .circle-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 15px;
+            width: 100%;
+            max-width: 360px; /* Grid'in fazla yayılmasını önler */
+            justify-items: center; /* Elemanları kendi hücrelerinde ortalar */
+            align-items: center;
+        }
+
+        .circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.5rem;
+            background: rgba(0,0,0,0.4);
+            cursor: pointer;
+            transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (max-width: 380px) {
+            .circle { width: 64px; height: 64px; font-size: 1.3rem; }
+            h1 { font-size: 2rem; }
+            .circle-grid { gap: 10px; }
+        }
+
+        .circle.montaj { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+        .circle.teslim { border-color: var(--delivery); color: var(--delivery); box-shadow: 0 0 20px rgba(255, 152, 0, 0.3); }
+        .circle.not-home { border-color: var(--not-home); color: var(--not-home); box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
+
+        .selection-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #1e252e;
+            border: 2px solid var(--accent);
+            border-radius: 35px;
+            width: 100%;
+            max-width: 340px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .modal-title { font-weight: 900; margin-bottom: 25px; font-size: 1.5rem; color: white; }
+
+        .option-btn {
+            width: 100%;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 60px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: white;
+            font-weight: 900;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 40px;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="selectionModal" class="selection-modal">
+        <div class="modal-content">
+            <div id="modalTitle" class="modal-title">DURUM SEÇ</div>
+            <button class="option-btn" onclick="applyStatus('montaj')"><i class="fa-solid fa-wrench text-[#7cfc00]"></i> MONTAJ</button>
+            <button class="option-btn" onclick="applyStatus('teslim')"><i class="fa-solid fa-box text-[#ff9800]"></i> TESLİMAT</button>
+            <button class="option-btn" onclick="applyStatus('not-home')"><i class="fa-solid fa-house-user text-[#ef4444]"></i> EVDE YOK</button>
+            <button class="option-btn text-gray-500 border-none bg-transparent" onclick="applyStatus('none')"><i class="fa-solid fa-trash-can"></i> TEMİZLE</button>
+            <div class="mt-4 font-black opacity-30 text-xs" onclick="closeModal()">GERİ DÖN</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header><h1>DAİRE <span>TAKİP</span></h1></header>
+        <div id="grid" class="circle-grid"></div>
+        <div class="legend">
+            <div style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:var(--accent)"></span> MNT</div>
+            <div style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:var(--delivery)"></span> TSL</div>
+            <div style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:var(--not-home)"></span> YOK</div>
+        </div>
+    </div>
+
+    <script>
+        const grid = document.getElementById('grid');
+        const modal = document.getElementById('selectionModal');
+        let unitData = JSON.parse(localStorage.getItem('toolbox_tracker_final_v9')) || {};
+        let activeId = null;
+
+        function render() {
+            grid.innerHTML = '';
+            for (let i = 1; i <= 32; i++) {
+                const status = unitData[i] || 'none';
+                const div = document.createElement('div');
+                div.className = `circle ${status}`;
+                div.innerText = i;
+                div.onclick = () => { activeId = i; document.getElementById('modalTitle').innerText = `DAİRE ${i}`; modal.style.display = 'flex'; };
+                grid.appendChild(div);
+            }
+        }
+
+        window.applyStatus = (status) => {
+            if (activeId) {
+                unitData[activeId] = status;
+                localStorage.setItem('toolbox_tracker_final_v9', JSON.stringify(unitData));
+                closeModal();
+                render();
+            }
+        };
+
+        window.closeModal = () => { modal.style.display = 'none'; activeId = null; };
+        modal.onclick = (e) => { if(e.target === modal) closeModal(); }
+
+        render();
+    </script>
+</body>
+</html>
+
